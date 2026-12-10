@@ -1,0 +1,15 @@
+{
+  "name": "Car Spec Finder",
+  "short_name": "CarFinder",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#111317",
+  "theme_color": "#111317",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/744/744465.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
