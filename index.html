@@ -70,6 +70,7 @@
       color: var(--text);
       font-size: 14px;
       outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
     input:focus, select:focus {
@@ -84,10 +85,11 @@
       border: none;
       font-weight: 700;
       cursor: pointer;
-      transition: opacity 0.15s ease;
+      transition: opacity 0.15s ease, transform 0.1s;
     }
 
     button:hover { opacity: 0.9; }
+    button:active { transform: scale(0.98); }
 
     button.secondary {
       background: #1f1f26;
@@ -103,18 +105,26 @@
       color: var(--muted);
       font-size: 13px;
       margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
+
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--muted);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
       gap: 16px;
-    }
-
-    @media (max-width: 900px) {
-      .grid {
-        grid-template-columns: 1fr;
-      }
     }
 
     .card {
@@ -125,23 +135,36 @@
       display: flex;
       gap: 12px;
       cursor: pointer;
-      transition: border-color 0.2s, transform 0.15s;
+      transition: border-color 0.2s, transform 0.15s, box-shadow 0.2s;
     }
 
     .card:hover {
       border-color: var(--accent);
       transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
     }
 
-    .card-img {
+    .card-img-wrapper {
       width: 130px;
       min-width: 130px;
       height: 115px;
       border-radius: 8px;
-      object-fit: cover;
+      overflow: hidden;
       background: #09090b;
       border: 1px solid #22222a;
+      position: relative;
     }
+
+    .card-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      opacity: 0;
+      transition: opacity 0.4s ease-in-out;
+    }
+
+    .card-img.loaded { opacity: 1; }
 
     .card-info {
       display: flex;
@@ -163,7 +186,7 @@
     }
 
     .card-info span { color: var(--muted); }
-    .card-highlight { color: var(--accent-2); font-weight: 600; }
+    .card-highlight { color: var(--accent-2); font-weight: 600; margin-top: auto; }
 
     .pagination {
       display: flex;
@@ -179,11 +202,12 @@
       display: none;
       max-width: 920px;
       margin: 0 auto;
+      animation: fadeIn 0.3s ease-out;
     }
 
-    .detail-view.active {
-      display: block;
-    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .detail-view.active { display: block; }
 
     .back-btn {
       width: auto;
@@ -196,27 +220,18 @@
       gap: 6px;
     }
 
-    .detail-header {
-      margin-bottom: 16px;
-    }
-
-    .detail-title {
-      margin: 0 0 6px 0;
-      font-size: 24px;
-      color: #fff;
-    }
-
-    .detail-subtitle {
-      color: var(--accent-2);
-      font-weight: 600;
-      font-size: 14px;
-    }
+    .detail-header { margin-bottom: 16px; }
+    .detail-title { margin: 0 0 6px 0; font-size: 24px; color: #fff; }
+    .detail-subtitle { color: var(--accent-2); font-weight: 600; font-size: 14px; }
 
     .gallery-heading {
       font-size: 14px;
       font-weight: 700;
       color: var(--muted);
       margin: 14px 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .detail-gallery {
@@ -232,14 +247,19 @@
       overflow: hidden;
       background: #09090b;
       border: 1px solid var(--border);
+      aspect-ratio: 16/10;
     }
 
     .photo-box img {
       width: 100%;
-      height: 155px;
+      height: 100%;
       object-fit: cover;
       display: block;
+      opacity: 0;
+      transition: opacity 0.4s ease-in-out;
     }
+    
+    .photo-box img.loaded { opacity: 1; }
 
     .photo-tag {
       position: absolute;
@@ -252,6 +272,7 @@
       padding: 2px 7px;
       border-radius: 6px;
       border: 1px solid rgba(255, 69, 0, 0.5);
+      backdrop-filter: blur(4px);
     }
 
     .photo-tag.engine {
@@ -262,17 +283,22 @@
     .detail-history {
       background: var(--card);
       border-left: 3px solid var(--accent);
-      padding: 14px 16px;
+      padding: 16px;
       border-radius: 8px;
       font-size: 14.5px;
-      line-height: 1.6;
+      line-height: 1.7;
       color: #d1d5db;
       margin-bottom: 18px;
     }
 
+    .detail-history.is-english {
+      border-left-color: #6b7280;
+      background: #1a1a20;
+    }
+
     .mods-list {
-      margin-top: 10px;
-      padding-top: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
       border-top: 1px solid var(--border);
       font-size: 13.5px;
       color: #e5e7eb;
@@ -305,18 +331,15 @@
       gap: 16px;
     }
 
-    .spec-row:last-child {
-      border-bottom: none;
-    }
-
-    .spec-label {
+    .spec-row:last-child { border-bottom: none; }
+    .spec-label { color: var(--muted); }
+    .spec-value { color: #fff; font-weight: 600; text-align: right; }
+    
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
       color: var(--muted);
-    }
-
-    .spec-value {
-      color: #fff;
-      font-weight: 600;
-      text-align: right;
+      grid-column: 1 / -1;
     }
   </style>
 </head>
@@ -327,8 +350,8 @@
 
   <main id="catalogView">
     <div class="filters">
-      <input id="make" type="text" placeholder="Марка (напр. Audi, Acura)" />
-      <input id="model" type="text" placeholder="Модель (напр. TLX, Eclipse)" />
+      <input id="make" type="text" placeholder="Марка (напр. Audi)" />
+      <input id="model" type="text" placeholder="Модель (напр. A4)" />
       <input id="body" type="text" placeholder="Кузов (sedan, coupe...)" />
       <select id="fuel">
         <option value="">Пальне (будь-яке)</option>
@@ -354,7 +377,7 @@
       <button id="resetBtn" class="secondary" type="button">Скинути</button>
     </div>
 
-    <div id="status" class="status">Завантаження бази...</div>
+    <div id="status" class="status"><div class="spinner"></div> Завантаження бази...</div>
     <div id="results" class="grid"></div>
 
     <div class="pagination">
@@ -370,16 +393,23 @@
       <h2 id="detailTitle" class="detail-title"></h2>
       <div id="detailSubtitle" class="detail-subtitle"></div>
     </div>
-    <div class="gallery-heading">Фото кузова (до 5) та двигуна (1)</div>
+    
+    <div class="gallery-heading">📸 Фотографії</div>
     <div id="detailGallery" class="detail-gallery"></div>
-    <div id="detailHistory" class="detail-history">Завантаження опису...</div>
+    
+    <div class="gallery-heading">📝 Опис та історія</div>
+    <div id="detailHistory" class="detail-history">
+      <div class="spinner"></div> Завантаження та переклад опису...
+    </div>
+    
     <div id="detailSpecs"></div>
   </section>
 
   <script>
     const OPEN_DB_URL = 'https://raw.githubusercontent.com/gor3a/vehicle-makes-models/main/data/json/all.json';
-    const FALLBACK_CAR_IMG = 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/No_image_available.svg/480px-No_image_available.svg.png';
-    const STORAGE_CACHE_KEY = 'carinfo_media_cache_v1';
+    // Використовуємо більш естетичну заглушку
+    const FALLBACK_CAR_IMG = 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=640&q=80';
+    const STORAGE_CACHE_KEY = 'carinfo_media_cache_v2';
 
     const COUNTRY_BY_MAKE = {
       acura: 'Японія / США', audi: 'Німеччина', bmw: 'Німеччина', mercedes: 'Німеччина', 'mercedes-benz': 'Німеччина',
@@ -402,11 +432,8 @@
     const engineMemCache = new Map(Object.entries(persistentCache.engines || {}));
 
     function loadPersistentCache() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_CACHE_KEY) || '{}');
-      } catch {
-        return {};
-      }
+      try { return JSON.parse(localStorage.getItem(STORAGE_CACHE_KEY) || '{}'); } 
+      catch { return {}; }
     }
 
     function savePersistentCache() {
@@ -417,9 +444,7 @@
           engines: Object.fromEntries([...engineMemCache.entries()].slice(-200))
         };
         localStorage.setItem(STORAGE_CACHE_KEY, JSON.stringify(payload));
-      } catch {
-        // Ігноруємо переповнення localStorage
-      }
+      } catch {}
     }
 
     function normalizeRecord(raw) {
@@ -460,12 +485,9 @@
 
     async function loadDatabase() {
       const statusEl = document.getElementById('status');
-      statusEl.textContent = 'Завантаження бази з GitHub...';
-
       try {
         const res = await fetch(OPEN_DB_URL, { cache: 'no-store' });
-        if (!res.ok) throw new Error(`HTTP ${res.status} (${res.statusText})`);
-
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         const flatList = [];
         const groups = Array.isArray(data) ? data : (data.cars || data.results || data.makes || []);
@@ -494,18 +516,13 @@
                       const label = eng.label || '';
                       const volMatch = label.match(/(\d+(?:\.\d+)?)\s*L/i);
                       const hpMatch = label.match(/(\d+)\s*HP/i);
-
                       flatList.push(normalizeRecord({
-                        make: makeName,
-                        baseModel: modelName,
+                        make: makeName, baseModel: modelName,
                         model: `${modelName} ${label}`.trim(),
-                        generation: genName,
-                        years: yearsStr,
-                        body: bodyType,
+                        generation: genName, years: yearsStr, body: bodyType,
                         displacement: eng.displacement || (volMatch ? volMatch[1] : ''),
                         horsepower: eng.horsepower || (hpMatch ? hpMatch[1] : ''),
-                        fuel: eng.fuelType || '',
-                        cylinders: eng.cylinders ?? '',
+                        fuel: eng.fuelType || '', cylinders: eng.cylinders ?? '',
                         drive: eng.drive || (label.match(/\b(AWD|FWD|RWD|4WD)\b/i)?.[1] || ''),
                         transmission: eng.transmission || ''
                       }));
@@ -520,11 +537,10 @@
         });
 
         if (!flatList.length) throw new Error('Список авто порожній');
-
         allCars = flatList;
         applyFiltersAndRender();
       } catch (err) {
-        statusEl.textContent = `Помилка бази: ${err.message}`;
+        statusEl.innerHTML = `⚠️ Помилка завантаження бази: ${err.message}. Оновіть сторінку.`;
       }
     }
 
@@ -550,48 +566,39 @@
       });
 
       if (!extraQ) return baseFiltered;
-
       const digitsOnly = extraQ.replace(/\D/g, '');
-      const exactMatches = [];
-      const digitMatches = [];
+      const exactMatches = [], digitMatches = [];
 
       baseFiltered.forEach((car) => {
         const hay = `${car.make} ${car.model} ${car.generation} ${car.years} ${car.body}`.toLowerCase();
-        if (hay.includes(extraQ)) {
-          exactMatches.push(car);
-        } else if (digitsOnly.length >= 2) {
-          const hayDigits = hay.replace(/\D/g, ' ');
-          if (hayDigits.includes(digitsOnly)) {
-            digitMatches.push(car);
-          }
-        }
+        if (hay.includes(extraQ)) exactMatches.push(car);
+        else if (digitsOnly.length >= 2 && hay.replace(/\D/g, ' ').includes(digitsOnly)) digitMatches.push(car);
       });
-
       return [...exactMatches, ...digitMatches];
     }
 
     async function translateToUk(text) {
       if (!text) return '';
       try {
-        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=uk&dt=t&q=${encodeURIComponent(text)}`;
+        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=uk&dt=t&q=${encodeURIComponent(text.substring(0, 500))}`;
         const res = await fetch(url);
+        if (!res.ok) throw new Error('Translation API limit');
         const data = await res.json();
         return data[0].map((part) => part[0]).join('');
       } catch {
-        return text;
+        return null; // Повертаємо null, якщо переклад не вдався
       }
     }
 
     function isGoodPhoto(src, allowEngine = false) {
       if (!src) return false;
       const lower = src.toLowerCase();
-      const badWords = ['flag_', 'commons-logo', 'asimo', 'logo', 'icon', 'map', '.svg', 'chart', 'diagram', 'coat_of_arms'];
+      const badWords = ['flag_', 'commons-logo', 'asimo', 'logo', 'icon', 'map', '.svg', 'chart', 'diagram', 'coat_of_arms', 'emblem', 'badge'];
       if (badWords.some((w) => lower.includes(w))) return false;
-      if (!allowEngine && (lower.includes('engine') || lower.includes('motor'))) return false;
+      if (!allowEngine && (lower.includes('engine') || lower.includes('motor') || lower.includes('interior'))) return false;
       return true;
     }
 
-    // Швидке прев'ю кузова для списку карток
     async function getQuickBodyThumb(make, baseModel) {
       const key = `${make} ${baseModel}`.trim().toLowerCase();
       if (thumbMemCache.has(key)) return thumbMemCache.get(key);
@@ -619,13 +626,12 @@
       }
     }
 
-    // Пошук до 5 фото кузова через Wikimedia Commons + Wikipedia
     async function getBodyPhotos5(make, baseModel) {
       const q = `${make} ${baseModel}`.trim();
       const urls = [];
 
       try {
-        const commonsUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(q + ' car')}&gsrlimit=12&prop=imageinfo&iiprop=url&iiurlwidth=640&format=json&origin=*`;
+        const commonsUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(q + ' car exterior')}&gsrlimit=12&prop=imageinfo&iiprop=url&iiurlwidth=640&format=json&origin=*`;
         const cRes = await fetch(commonsUrl);
         const cData = await cRes.json();
         const pages = Object.values(cData?.query?.pages || {});
@@ -658,14 +664,13 @@
         } catch {}
       }
 
+      // Заповнюємо решту якісною заглушкою, якщо фото не вистачає
       while (urls.length < 5) {
-        urls.push(urls[0] || FALLBACK_CAR_IMG);
+        urls.push(FALLBACK_CAR_IMG);
       }
-
       return urls.slice(0, 5);
     }
 
-    // Пошук 1 фото двигуна під модифікацію
     async function getEnginePhoto1(car) {
       const vol = car.displacement ? `${car.displacement}L` : '';
       const cyl = car.cylinders ? `V${car.cylinders}` : '';
@@ -687,25 +692,27 @@
         }
       } catch {}
 
-      try {
-        const searchUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&format=json&origin=*`;
-        const sRes = await fetch(searchUrl);
-        const sData = await sRes.json();
-        const title = sData?.query?.search?.[0]?.title;
-        if (title) {
-          const sumRes = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`);
-          const sumData = await sumRes.json();
-          const src = sumData?.thumbnail?.source;
-          if (isGoodPhoto(src, true)) {
-            engineMemCache.set(query, src);
-            savePersistentCache();
-            return src;
-          }
-        }
-      } catch {}
-
       engineMemCache.set(query, FALLBACK_CAR_IMG);
       return FALLBACK_CAR_IMG;
+    }
+
+    // Генерація опису на основі характеристик, якщо Вікіпедія мовчить
+    function generateFallbackDescription(car) {
+      const parts = [];
+      parts.push(`<strong>${car.make} ${car.baseModel}</strong> (${car.generation || 'без вказання покоління'}) випускався у період з ${car.years}.`);
+      if (car.body) parts.push(`Тип кузову: <strong>${car.body}</strong>.`);
+      if (car.displacement || car.horsepower) {
+        const engineSpecs = [];
+        if (car.displacement) engineSpecs.push(`об'ємом <strong>${car.displacement} л</strong>`);
+        if (car.horsepower) engineSpecs.push(`потужністю <strong>${car.horsepower} к.с.</strong>`);
+        if (car.cylinders) engineSpecs.push(`<strong>${car.cylinders}-циліндровий</strong>`);
+        parts.push(`Дана модифікація оснащена двигуном ${engineSpecs.join(', ')}.`);
+      }
+      if (car.drive) parts.push(`Тип приводу: <strong>${car.drive.toUpperCase()}</strong>.`);
+      if (car.transmission) parts.push(`Коробка передач: <strong>${car.transmission}</strong>.`);
+      if (car.fuel) parts.push(`Тип пального: <strong>${car.fuel}</strong>.`);
+      
+      return parts.join(' ') + '<br><br><em style="color: var(--muted); font-size: 13px;">(Детальний енциклопедичний опис для цієї конкретної модифікації відсутній у відкритих джерелах, наведено технічну зведену довідку).</em>';
     }
 
     async function getDetailBundle(car) {
@@ -713,7 +720,7 @@
       let baseBundle = detailMemCache.get(bodyKey);
 
       if (!baseBundle) {
-        let extractUk = '';
+        let extractUk = null;
         try {
           const searchUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(`${car.make} ${car.baseModel} car`)}&format=json&origin=*`;
           const sRes = await fetch(searchUrl);
@@ -735,11 +742,7 @@
       }
 
       const enginePhoto = await getEnginePhoto1(car);
-      return {
-        extractUk: baseBundle.extractUk,
-        bodyPhotos: baseBundle.bodyPhotos,
-        enginePhoto
-      };
+      return { extractUk: baseBundle.extractUk, bodyPhotos: baseBundle.bodyPhotos, enginePhoto };
     }
 
     function applyFiltersAndRender() {
@@ -749,15 +752,14 @@
 
       const pageItems = filtered.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
 
-      document.getElementById('status').textContent =
-        `Знайдено: ${filtered.length} авто · Сторінка ${currentPage + 1} з ${totalPages}`;
+      document.getElementById('status').innerHTML = `✅ Знайдено: <strong>${filtered.length}</strong> авто · Сторінка ${currentPage + 1} з ${totalPages}`;
       document.getElementById('pageInfo').textContent = `Сторінка ${currentPage + 1} / ${totalPages}`;
       document.getElementById('prevPageBtn').disabled = currentPage === 0;
       document.getElementById('nextPageBtn').disabled = currentPage >= totalPages - 1;
 
       const resultsEl = document.getElementById('results');
       if (!pageItems.length) {
-        resultsEl.innerHTML = '<div class="status">Нічого не знайдено під такі критерії.</div>';
+        resultsEl.innerHTML = '<div class="empty-state">😕 Нічого не знайдено під такі критерії. Спробуйте змінити фільтри.</div>';
         return;
       }
 
@@ -775,28 +777,31 @@
 
         return `
           <div class="card" data-idx="${idx}">
-            <img id="${imgId}" class="card-img" src="${cachedThumb}" alt="${make} ${model}" loading="lazy" />
+            <div class="card-img-wrapper">
+              <img id="${imgId}" class="card-img" src="${cachedThumb}" alt="${make} ${model}" loading="lazy" onload="this.classList.add('loaded')" onerror="this.src='${FALLBACK_CAR_IMG}'; this.classList.add('loaded')" />
+            </div>
             <div class="card-info">
               <div class="card-title">${make} ${model} ${gen !== '—' ? '(' + gen + ')' : ''}</div>
               <div><span>Марка:</span> ${make}</div>
               <div><span>Модель:</span> ${model}</div>
               <div><span>Покоління:</span> ${gen}</div>
               <div><span>Роки випуску:</span> ${years}</div>
-              <div><span>Країна виробник:</span> ${country}</div>
+              <div><span>Країна:</span> ${country}</div>
               <div class="card-highlight">${engineAndHp}</div>
             </div>
           </div>
         `;
       }).join('');
 
-      // Підвантажуємо лише по 4 прев'ю одночасно, щоб не забити мережу
       const queue = [...pageItems.entries()];
       async function worker() {
         while (queue.length) {
           const [idx, car] = queue.shift();
           const thumb = await getQuickBodyThumb(car.make, car.baseModel);
           const img = document.getElementById(`car-img-${idx}`);
-          if (img && thumb) img.src = thumb;
+          if (img && thumb && img.src !== thumb) {
+            img.src = thumb;
+          }
         }
       }
       Promise.all([worker(), worker(), worker(), worker()]);
@@ -832,7 +837,10 @@
       const genStr = car.generation ? ` · Покоління ${car.generation}` : '';
       document.getElementById('detailTitle').textContent = `${car.make} ${car.model}`.trim();
       document.getElementById('detailSubtitle').textContent = `${car.years || '—'}${genStr} · ${getCountry(car.make)}`;
-      document.getElementById('detailHistory').textContent = 'Завантаження та переклад опису...';
+      
+      const historyEl = document.getElementById('detailHistory');
+      historyEl.className = 'detail-history';
+      historyEl.innerHTML = '<div class="spinner"></div> Завантаження та переклад опису...';
 
       const placeholders = Array.from({ length: 6 }, (_, i) => `
         <div class="photo-box">
@@ -843,44 +851,37 @@
       document.getElementById('detailGallery').innerHTML = placeholders;
 
       const siblingMods = [...new Set(
-        allCars
-          .filter((c) => c.make === car.make && c.baseModel === car.baseModel)
-          .map((c) => c.model)
-      )];
+        allCars.filter((c) => c.make === car.make && c.baseModel === car.baseModel).map((c) => c.model)
+      )].slice(0, 8); // Обмежуємо кількість, щоб не захаращувати
 
       const volText = car.displacement ? `${car.displacement} л` : '—';
       const hpText = car.horsepower ? `${car.horsepower} к.с.` : '—';
 
       document.getElementById('detailSpecs').innerHTML =
         renderSpecsTable('Базова інформація', [
-          ['Марка', car.make],
-          ['Модель', car.baseModel],
-          ['Покоління', car.generation],
-          ['Модифікація', car.model],
-          ['Роки випуску', car.years],
-          ['Тип кузова', car.body],
+          ['Марка', car.make], ['Модель', car.baseModel], ['Покоління', car.generation],
+          ['Модифікація', car.model], ['Роки випуску', car.years], ['Тип кузова', car.body],
           ['Країна виробник', getCountry(car.make)]
         ]) +
         renderSpecsTable('Двигун та трансмісія', [
-          ['Об’єм двигуна', volText],
-          ['Потужність', hpText],
-          ['Пальне', car.fuel],
-          ['Кількість циліндрів', car.cylinders],
-          ['Привід', car.drive ? car.drive.toUpperCase() : '—'],
+          ['Об’єм двигуна', volText], ['Потужність', hpText], ['Пальне', car.fuel],
+          ['Кількість циліндрів', car.cylinders], ['Привід', car.drive ? car.drive.toUpperCase() : '—'],
           ['Коробка передач', car.transmission]
         ]);
 
       const bundle = await getDetailBundle(car);
 
-      const modsHtml = siblingMods.length
-        ? `<div class="mods-list"><strong>Модифікації цієї моделі в базі:</strong> ${siblingMods.join(', ')}.</div>`
+      const modsHtml = siblingMods.length > 1
+        ? `<div class="mods-list"><strong>Інші модифікації цієї моделі в базі:</strong> ${siblingMods.filter(m => m !== car.model).join(', ')}.</div>`
         : '';
 
-      const descText = bundle.extractUk
-        ? bundle.extractUk
-        : `${car.make} ${car.baseModel} — автомобіль, представлений у каталозі з кількома варіантами двигунів та трансмісій.`;
-
-      document.getElementById('detailHistory').innerHTML = `${descText}${modsHtml}`;
+      if (bundle.extractUk) {
+        historyEl.innerHTML = bundle.extractUk + modsHtml;
+      } else {
+        // Якщо переклад не вдався або опису немає, показуємо згенерований опис англійською або українською (з технічних даних)
+        historyEl.classList.add('is-english');
+        historyEl.innerHTML = generateFallbackDescription(car) + modsHtml;
+      }
 
       const sixPhotos = [
         ...bundle.bodyPhotos.slice(0, 5).map((src, i) => ({ src, label: `Кузов ${i + 1}`, isEngine: false })),
@@ -889,7 +890,7 @@
 
       document.getElementById('detailGallery').innerHTML = sixPhotos.map((item) => `
         <div class="photo-box">
-          <img src="${item.src}" alt="${car.model} — ${item.label}" onerror="this.src='${FALLBACK_CAR_IMG}'" />
+          <img src="${item.src}" alt="${car.model} — ${item.label}" loading="lazy" onload="this.classList.add('loaded')" onerror="this.src='${FALLBACK_CAR_IMG}'; this.classList.add('loaded')" />
           <span class="photo-tag ${item.isEngine ? 'engine' : ''}">${item.label}</span>
         </div>
       `).join('');
@@ -901,56 +902,32 @@
     }
 
     document.getElementById('backBtn').addEventListener('click', () => {
-      if (history.state && history.state.view === 'detail') {
-        history.back();
-      } else {
-        closeDetailView();
-      }
+      if (history.state && history.state.view === 'detail') history.back();
+      else closeDetailView();
     });
 
     document.getElementById('logoBtn').addEventListener('click', closeDetailView);
     window.addEventListener('popstate', closeDetailView);
 
-    document.getElementById('searchBtn').addEventListener('click', () => {
-      currentPage = 0;
-      applyFiltersAndRender();
-    });
+    document.getElementById('searchBtn').addEventListener('click', () => { currentPage = 0; applyFiltersAndRender(); });
 
     ['make', 'model', 'body', 'fuel', 'drive', 'cylinders', 'year', 'textFilter'].forEach((id) => {
-      document.getElementById(id).addEventListener('input', () => {
-        currentPage = 0;
-        applyFiltersAndRender();
-      });
-      document.getElementById(id).addEventListener('change', () => {
-        currentPage = 0;
-        applyFiltersAndRender();
-      });
+      const el = document.getElementById(id);
+      el.addEventListener('input', () => { currentPage = 0; applyFiltersAndRender(); });
+      el.addEventListener('change', () => { currentPage = 0; applyFiltersAndRender(); });
     });
 
-    document.getElementById('prevPageBtn').addEventListener('click', () => {
-      if (currentPage > 0) {
-        currentPage--;
-        applyFiltersAndRender();
-      }
-    });
-
-    document.getElementById('nextPageBtn').addEventListener('click', () => {
-      currentPage++;
-      applyFiltersAndRender();
-    });
+    document.getElementById('prevPageBtn').addEventListener('click', () => { if (currentPage > 0) { currentPage--; applyFiltersAndRender(); } });
+    document.getElementById('nextPageBtn').addEventListener('click', () => { currentPage++; applyFiltersAndRender(); });
 
     document.getElementById('resetBtn').addEventListener('click', () => {
-      ['make', 'model', 'body', 'fuel', 'drive', 'cylinders', 'year', 'textFilter'].forEach((id) => {
-        document.getElementById(id).value = '';
-      });
+      ['make', 'model', 'body', 'fuel', 'drive', 'cylinders', 'year', 'textFilter'].forEach((id) => { document.getElementById(id).value = ''; });
       currentPage = 0;
       applyFiltersAndRender();
     });
 
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
+      window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
     }
 
     loadDatabase();
