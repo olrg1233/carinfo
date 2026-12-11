@@ -3,93 +3,264 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#111317" />
+  <meta name="theme-color" content="#0b0b0e" />
   <link rel="manifest" href="./manifest.json" />
-  <title>Car Spec Finder (API-Ninjas)</title>
+  <title>CARInfo</title>
   <style>
-    * {
-      box-sizing: border-box;
+    :root {
+      --bg: #0b0b0e;
+      --card: #141418;
+      --border: #26262e;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #ff4500;
+      --accent-2: #ff6a00;
+      --accent-glow: rgba(255, 69, 0, 0.25);
     }
+
+    * { box-sizing: border-box; }
+
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #111317;
-      color: #f3f4f6;
+      background: var(--bg);
+      color: var(--text);
       margin: 0;
       padding: 16px;
     }
-    h2 {
-      margin: 0 0 14px;
-      font-size: 20px;
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 10px;
     }
+
+    .logo {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      background: linear-gradient(90deg, #ff2a00, #ff7b00);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 0;
+    }
+
     .filters {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 10px;
       margin-bottom: 12px;
     }
+
     .actions {
       display: flex;
       gap: 10px;
       margin-bottom: 14px;
     }
+
     input, select, button {
       width: 100%;
       padding: 10px 12px;
       border-radius: 8px;
-      border: 1px solid #2a2f3a;
-      background: #1a1e26;
-      color: #f9fafb;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
       font-size: 14px;
+      outline: none;
     }
-    input::placeholder {
-      color: #7c8494;
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-glow);
     }
+
+    input::placeholder { color: #6b7280; }
+
     button {
-      background: #2563eb;
-      border-color: #2563eb;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    button:hover {
-      background: #1d4ed8;
-    }
-    button.secondary {
-      background: #232834;
-      border-color: #343b4d;
-    }
-    button.secondary:hover {
-      background: #2c3342;
-    }
-    .status {
-      color: #9ca3af;
-      font-size: 13px;
-      margin-bottom: 12px;
-    }
-    .card {
-      background: #1a1e26;
-      border: 1px solid #2a2f3a;
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
-    }
-    .title {
-      font-size: 16px;
+      background: linear-gradient(135deg, #e11d48, #ff5500);
+      border: none;
       font-weight: 700;
-      margin-bottom: 4px;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
     }
-    .meta {
-      color: #b5bcc9;
+
+    button:hover { opacity: 0.9; }
+
+    button.secondary {
+      background: #1f1f26;
+      border: 1px solid var(--border);
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .status {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+
+    /* Сітка: 3 стовпчики на ПК, 1 на телефоні */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Картка як на ескізі: фото зліва, текст справа */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      gap: 12px;
+      cursor: pointer;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+
+    .card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .card-img {
+      width: 130px;
+      min-width: 130px;
+      height: 115px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #09090b;
+      border: 1px solid #22222a;
+    }
+
+    .card-info {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
       font-size: 13px;
       line-height: 1.45;
+      overflow: hidden;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-info span { color: var(--muted); }
+    .card-highlight { color: var(--accent-2); font-weight: 600; }
+
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .pagination button { width: auto; min-width: 120px; }
+
+    /* Модальне вікно деталей */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--accent);
+      border-radius: 14px;
+      max-width: 720px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px;
+      position: relative;
+    }
+
+    .modal-close {
+      position: sticky;
+      top: 0;
+      float: right;
+      width: auto;
+      padding: 6px 12px;
+      background: #27272f;
+      border-radius: 8px;
+    }
+
+    .modal-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .modal-gallery img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #09090b;
+    }
+
+    .modal-history {
+      background: #0e0e12;
+      border-left: 3px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #d1d5db;
+      margin-bottom: 14px;
+    }
+
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .spec-item {
+      background: #1b1b22;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
     }
   </style>
 </head>
 <body>
-  <h2>Пошук авто (API-Ninjas)</h2>
+  <header>
+    <h1 class="logo">CARInfo</h1>
+  </header>
 
   <div class="filters">
-    <input id="make" type="text" placeholder="Марка (напр. Mazda)" />
-    <input id="model" type="text" placeholder="Модель (напр. RX-8)" />
+    <input id="make" type="text" placeholder="Марка (напр. Audi, BMW)" />
+    <input id="model" type="text" placeholder="Модель (напр. A4, M3)" />
     <input id="body" type="text" placeholder="Кузов (sedan, coupe...)" />
     <select id="fuel">
       <option value="">Пальне (будь-яке)</option>
@@ -105,9 +276,9 @@
       <option value="awd">AWD</option>
       <option value="4wd">4WD</option>
     </select>
-    <input id="cylinders" type="number" placeholder="Циліндри (напр. 6)" />
-    <input id="year" type="number" placeholder="Рік (напр. 2004)" />
-    <input id="textFilter" type="text" placeholder="Дод. пошук по тексту..." />
+    <input id="cylinders" type="number" placeholder="Циліндри" />
+    <input id="year" type="number" placeholder="Рік (напр. 1995)" />
+    <input id="textFilter" type="text" placeholder="Дод. пошук (напр. E34)..." />
   </div>
 
   <div class="actions">
@@ -116,21 +287,58 @@
   </div>
 
   <div id="status" class="status">Завантаження...</div>
-  <div id="results"></div>
+  <div id="results" class="grid"></div>
+
+  <div class="pagination">
+    <button id="prevPageBtn" class="secondary" type="button">← Попередня</button>
+    <span id="pageInfo" class="status" style="margin:0;">Сторінка 1</span>
+    <button id="nextPageBtn" class="secondary" type="button">Наступна →</button>
+  </div>
+
+  <!-- Модальне вікно деталей авто -->
+  <div id="modalBackdrop" class="modal-backdrop">
+    <div class="modal">
+      <button id="modalCloseBtn" class="modal-close" type="button">✕ Закрити</button>
+      <h2 id="modalTitle" style="margin-top:0; color:#fff;"></h2>
+      <div id="modalGallery" class="modal-gallery"></div>
+      <div id="modalHistory" class="modal-history">Завантаження історії...</div>
+      <div id="modalSpecs" class="specs-grid"></div>
+    </div>
+  </div>
 
   <script>
     // Встав сюди свій URL розгорнутого Web App з Apps Script:
-    // https://script.google.com/macros/s/ВАШ_ID/exec
-    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx4uKnQLP8PRaFv6QdOjznq7x9gJUze8BwjVWeEfjFTK5Z5iF8YI-Ymz12pAV8cmZ03/exec';
+    const APPS_SCRIPT_URL = '';
+
+    const COUNTRY_BY_MAKE = {
+      audi: 'Німеччина', bmw: 'Німеччина', mercedes: 'Німеччина', 'mercedes-benz': 'Німеччина',
+      porsche: 'Німеччина', volkswagen: 'Німеччина', opel: 'Німеччина',
+      toyota: 'Японія', lexus: 'Японія', nissan: 'Японія', mazda: 'Японія',
+      mitsubishi: 'Японія', honda: 'Японія', subaru: 'Японія', suzuki: 'Японія',
+      ferrari: 'Італія', lamborghini: 'Італія', alfa: 'Італія', fiat: 'Італія',
+      ford: 'США', chevrolet: 'США', dodge: 'США', tesla: 'США',
+      hyundai: 'Південна Корея', kia: 'Південна Корея', volvo: 'Швеція'
+    };
 
     const DEMO_CARS = [
-      { make: 'Mitsubishi', model: 'Lancer Evolution X', year: 2010, class: 'sedan', fuel_type: 'gas', drive: 'awd', cylinders: 4, horsepower: 291 },
-      { make: 'Mazda', model: 'RX-8', year: 2004, class: 'coupe', fuel_type: 'gas', drive: 'rwd', cylinders: null, horsepower: 232 },
-      { make: 'Lexus', model: 'GS 300', year: 2001, class: 'sedan', fuel_type: 'gas', drive: 'rwd', cylinders: 6, horsepower: 220 },
-      { make: 'Toyota', model: 'MR2 Spyder', year: 2002, class: 'convertible', fuel_type: 'gas', drive: 'rwd', cylinders: 4, horsepower: 138 }
+      { make: 'BMW', model: '525i E34', year: 1994, generation: 'E34', displacement: 2.5, horsepower: 192, class: 'sedan', fuel_type: 'gas', drive: 'rwd', cylinders: 6, transmission: 'm' },
+      { make: 'BMW', model: 'M5 E34', year: 1992, generation: 'E34', displacement: 3.8, horsepower: 340, class: 'sedan', fuel_type: 'gas', drive: 'rwd', cylinders: 6, transmission: 'm' },
+      { make: 'Nissan', model: 'Skyline GT-R R34', year: 1999, generation: 'R34', displacement: 2.6, horsepower: 280, class: 'coupe', fuel_type: 'gas', drive: 'awd', cylinders: 6, transmission: 'm' },
+      { make: 'Ferrari', model: '348 TB', year: 1991, generation: '348', displacement: 3.4, horsepower: 300, class: 'coupe', fuel_type: 'gas', drive: 'rwd', cylinders: 8, transmission: 'm' },
+      { make: 'Audi', model: 'RS6 Avant', year: 2021, generation: 'C8', displacement: 4.0, horsepower: 591, class: 'wagon', fuel_type: 'gas', drive: 'awd', cylinders: 8, transmission: 'a' },
+      { make: 'Mazda', model: 'RX-8', year: 2004, generation: 'SE3P', displacement: 1.3, horsepower: 232, class: 'coupe', fuel_type: 'gas', drive: 'rwd', cylinders: null, transmission: 'm' }
     ];
 
+    const PAGE_SIZE = 50;
+    let currentPage = 0;
     let rawCars = [];
+    const wikiCache = new Map();
+
+    function getCountry(make) {
+      if (!make) return '—';
+      const key = String(make).toLowerCase().trim();
+      return COUNTRY_BY_MAKE[key] || '—';
+    }
 
     function getQueryParams() {
       return {
@@ -140,31 +348,35 @@
         fuel: document.getElementById('fuel').value.trim(),
         drive: document.getElementById('drive').value.trim(),
         cylinders: document.getElementById('cylinders').value.trim(),
-        year: document.getElementById('year').value.trim()
+        year: document.getElementById('year').value.trim(),
+        q: document.getElementById('textFilter').value.trim()
       };
     }
 
-    async function fetchCars() {
+    async function fetchCars(resetPage = true) {
+      if (resetPage) currentPage = 0;
       const statusEl = document.getElementById('status');
       const q = getQueryParams();
 
       if (!APPS_SCRIPT_URL) {
         rawCars = DEMO_CARS;
-        statusEl.textContent = `Демо-режим (впиши APPS_SCRIPT_URL для живих даних): ${rawCars.length} записів`;
+        statusEl.textContent = `Демо-режим (впиши APPS_SCRIPT_URL для живих даних): ${rawCars.length} авто`;
         renderFiltered();
         return;
       }
 
-      statusEl.textContent = 'Запит до бази через Apps Script...';
+      statusEl.textContent = 'Завантаження з бази...';
 
       try {
         const params = new URLSearchParams();
         Object.entries(q).forEach(([k, v]) => {
           if (v) params.set(k, v);
         });
+        params.set('limit', String(PAGE_SIZE));
+        params.set('offset', String(currentPage * PAGE_SIZE));
 
-        const separator = APPS_SCRIPT_URL.includes('?') ? '&' : '?';
-        const url = `${APPS_SCRIPT_URL}${separator}${params.toString()}`;
+        const sep = APPS_SCRIPT_URL.includes('?') ? '&' : '?';
+        const url = `${APPS_SCRIPT_URL}${sep}${params.toString()}`;
 
         const res = await fetch(url);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -173,68 +385,186 @@
         if (data.error) throw new Error(data.error);
 
         rawCars = Array.isArray(data.results) ? data.results : [];
-        statusEl.textContent = `Отримано записів: ${rawCars.length}`;
         renderFiltered();
       } catch (err) {
         statusEl.textContent = `Помилка: ${err.message}`;
       }
     }
 
-    function renderFiltered() {
-      const extraText = document.getElementById('textFilter').value.trim().toLowerCase();
-      const q = getQueryParams();
+    // Розумний пошук: спочатку точний збіг (напр. "E34"), потім збіг по цифрах ("34") без букв
+    function filterAndSortCars(list, extraText) {
+      if (!extraText) return list;
+      const query = extraText.toLowerCase();
+      const digitsOnly = query.replace(/\D/g, '');
 
-      const filtered = rawCars.filter((car) => {
-        if (q.make && !String(car.make || '').toLowerCase().includes(q.make.toLowerCase())) return false;
-        if (q.model && !String(car.model || '').toLowerCase().includes(q.model.toLowerCase())) return false;
-        if (q.body && !String(car.class || car.body || '').toLowerCase().includes(q.body.toLowerCase())) return false;
-        if (q.fuel && String(car.fuel_type || '').toLowerCase() !== q.fuel.toLowerCase()) return false;
-        if (q.drive && String(car.drive || '').toLowerCase() !== q.drive.toLowerCase()) return false;
-        if (q.cylinders && String(car.cylinders ?? '') !== String(q.cylinders)) return false;
-        if (q.year && String(car.year ?? '') !== String(q.year)) return false;
+      const exactMatches = [];
+      const digitMatches = [];
 
-        if (extraText) {
-          const blob = JSON.stringify(car).toLowerCase();
-          if (!blob.includes(extraText)) return false;
+      list.forEach((car) => {
+        const hay = `${car.make || ''} ${car.model || ''} ${car.generation || ''} ${car.year || ''}`.toLowerCase();
+        if (hay.includes(query)) {
+          exactMatches.push(car);
+        } else if (digitsOnly.length >= 2) {
+          const hayDigits = hay.replace(/\D/g, ' ');
+          if (hayDigits.includes(digitsOnly)) {
+            digitMatches.push(car);
+          }
         }
-        return true;
       });
 
+      return [...exactMatches, ...digitMatches];
+    }
+
+    async function getWikiInfo(make, model) {
+      const cacheKey = `${make} ${model}`.trim().toLowerCase();
+      if (wikiCache.has(cacheKey)) return wikiCache.get(cacheKey);
+
+      const fallback = {
+        thumb: 'https://cdn-icons-png.flaticon.com/512/744/744465.png',
+        extract: 'Історія створення для цієї моделі не знайдена у Wikipedia.',
+        images: []
+      };
+
+      try {
+        const searchUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(make + ' ' + model)}&format=json&origin=*`;
+        const sRes = await fetch(searchUrl);
+        const sData = await sRes.json();
+        const title = sData?.query?.search?.[0]?.title;
+        if (!title) {
+          wikiCache.set(cacheKey, fallback);
+          return fallback;
+        }
+
+        const sumRes = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`);
+        const sumData = await sumRes.json();
+
+        const info = {
+          thumb: sumData?.thumbnail?.source || fallback.thumb,
+          extract: sumData?.extract || fallback.extract,
+          title
+        };
+        wikiCache.set(cacheKey, info);
+        return info;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function renderFiltered() {
+      const extraText = document.getElementById('textFilter').value.trim();
+      const filtered = filterAndSortCars(rawCars, extraText);
+
       const resultsEl = document.getElementById('results');
-      document.getElementById('status').textContent = `Показано: ${filtered.length} (отримано: ${rawCars.length})`;
+      document.getElementById('status').textContent = `Показано: ${filtered.length} авто (сторінка ${currentPage + 1})`;
+      document.getElementById('pageInfo').textContent = `Сторінка ${currentPage + 1}`;
+      document.getElementById('prevPageBtn').disabled = currentPage === 0;
+      document.getElementById('nextPageBtn').disabled = rawCars.length < PAGE_SIZE;
 
       if (!filtered.length) {
-        resultsEl.innerHTML = '<div class="status">Нічого не знайдено. Спробуй змінити параметри або натиснути «Знайти».</div>';
+        resultsEl.innerHTML = '<div class="status">Нічого не знайдено.</div>';
         return;
       }
 
-      resultsEl.innerHTML = filtered.map((car) => {
-        const title = `${car.make || ''} ${car.model || ''} ${car.year ? `(${car.year})` : ''}`.trim();
-        const bodyType = car.class || car.body || '—';
-        const fuel = car.fuel_type || '—';
-        const drive = car.drive ? String(car.drive).toUpperCase() : '—';
-        const cyl = car.cylinders ?? '—';
-        const hp = car.horsepower ?? car.hp ?? '—';
-        const trans = car.transmission || '—';
+      resultsEl.innerHTML = filtered.map((car, idx) => {
+        const make = car.make || '—';
+        const model = car.model || '—';
+        const years = car.year || '—';
+        const gen = car.generation || '—';
+        const country = getCountry(car.make);
+        const engineStr = `${car.displacement ? car.displacement + ' л' : '—'} · ${car.horsepower ? car.horsepower + ' к.с.' : '—'}`;
+        const imgId = `car-img-${idx}`;
 
         return `
-          <div class="card">
-            <div class="title">${title}</div>
-            <div class="meta">Кузов/клас: ${bodyType} · Пальне: ${fuel} · Привід: ${drive}</div>
-            <div class="meta">Циліндри: ${cyl} · Потужність: ${hp} · КПП: ${trans}</div>
+          <div class="card" data-idx="${idx}">
+            <img id="${imgId}" class="card-img" src="https://cdn-icons-png.flaticon.com/512/744/744465.png" alt="${make} ${model}" loading="lazy" />
+            <div class="card-info">
+              <div class="card-title">${make} ${model}</div>
+              <div><span>Марка:</span> ${make}</div>
+              <div><span>Модель:</span> ${model}</div>
+              <div><span>Роки / Покоління:</span> ${years} · ${gen}</div>
+              <div><span>Країна:</span> ${country}</div>
+              <div class="card-highlight">${engineStr}</div>
+            </div>
           </div>
         `;
       }).join('');
+
+      // Підвантажуємо фото та вішаємо кліки на картки
+      filtered.forEach((car, idx) => {
+        const cardEl = resultsEl.querySelector(`.card[data-idx="${idx}"]`);
+        cardEl.addEventListener('click', () => openModal(car));
+
+        getWikiInfo(car.make || '', car.model || '').then((info) => {
+          const img = document.getElementById(`car-img-${idx}`);
+          if (img && info.thumb) img.src = info.thumb;
+        });
+      });
     }
 
-    document.getElementById('searchBtn').addEventListener('click', fetchCars);
+    async function openModal(car) {
+      const backdrop = document.getElementById('modalBackdrop');
+      document.getElementById('modalTitle').textContent = `${car.make || ''} ${car.model || ''} (${car.year || '—'})`;
+      document.getElementById('modalHistory').textContent = 'Завантаження історії та фото...';
+      document.getElementById('modalGallery').innerHTML = '';
+
+      const specs = [
+        ['Марка', car.make],
+        ['Модель', car.model],
+        ['Рік', car.year],
+        ['Покоління', car.generation || '—'],
+        ['Країна', getCountry(car.make)],
+        ['Двигун / Потужність', `${car.displacement ? car.displacement + ' л' : '—'} · ${car.horsepower ? car.horsepower + ' к.с.' : '—'}`],
+        ['Кузов / Клас', car.class || car.body || '—'],
+        ['Пальне', car.fuel_type || '—'],
+        ['Привід', car.drive ? String(car.drive).toUpperCase() : '—'],
+        ['Циліндри', car.cylinders ?? '—'],
+        ['КПП', car.transmission || '—']
+      ];
+
+      document.getElementById('modalSpecs').innerHTML = specs.map(([k, v]) => `
+        <div class="spec-item"><span style="color:var(--muted)">${k}:</span> <strong>${v || '—'}</strong></div>
+      `).join('');
+
+      backdrop.classList.add('open');
+
+      const info = await getWikiInfo(car.make || '', car.model || '');
+      document.getElementById('modalHistory').textContent = info.extract;
+
+      if (info.thumb) {
+        document.getElementById('modalGallery').innerHTML = `<img src="${info.thumb}" alt="${car.model}" />`;
+      }
+    }
+
+    document.getElementById('modalCloseBtn').addEventListener('click', () => {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    });
+
+    document.getElementById('modalBackdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'modalBackdrop') {
+        document.getElementById('modalBackdrop').classList.remove('open');
+      }
+    });
+
+    document.getElementById('searchBtn').addEventListener('click', () => fetchCars(true));
     document.getElementById('textFilter').addEventListener('input', renderFiltered);
+
+    document.getElementById('prevPageBtn').addEventListener('click', () => {
+      if (currentPage > 0) {
+        currentPage--;
+        fetchCars(false);
+      }
+    });
+
+    document.getElementById('nextPageBtn').addEventListener('click', () => {
+      currentPage++;
+      fetchCars(false);
+    });
 
     document.getElementById('resetBtn').addEventListener('click', () => {
       ['make', 'model', 'body', 'fuel', 'drive', 'cylinders', 'year', 'textFilter'].forEach((id) => {
         document.getElementById(id).value = '';
       });
-      fetchCars();
+      fetchCars(true);
     });
 
     if ('serviceWorker' in navigator) {
@@ -243,7 +573,7 @@
       });
     }
 
-    fetchCars();
+    fetchCars(true);
   </script>
 </body>
 </html>
