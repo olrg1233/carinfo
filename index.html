@@ -715,7 +715,7 @@
       if (!baseBundle) {
         let extractUk = '';
         try {
-          const searchUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(`${car.make}${car.baseModel} car`)}&format=json&origin=*`;
+          const searchUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(`${car.make} ${car.baseModel} car`)}&format=json&origin=*`;
           const sRes = await fetch(searchUrl);
           const sData = await sRes.json();
           const title = sData?.query?.search?.[0]?.title;
@@ -859,3 +859,101 @@
           ['Модифікація', car.model],
           ['Роки випуску', car.years],
           ['Тип кузова', car.body],
+          ['Країна виробник', getCountry(car.make)]
+        ]) +
+        renderSpecsTable('Двигун та трансмісія', [
+          ['Об’єм двигуна', volText],
+          ['Потужність', hpText],
+          ['Пальне', car.fuel],
+          ['Кількість циліндрів', car.cylinders],
+          ['Привід', car.drive ? car.drive.toUpperCase() : '—'],
+          ['Коробка передач', car.transmission]
+        ]);
+
+      const bundle = await getDetailBundle(car);
+
+      const modsHtml = siblingMods.length
+        ? `<div class="mods-list"><strong>Модифікації цієї моделі в базі:</strong> ${siblingMods.join(', ')}.</div>`
+        : '';
+
+      const descText = bundle.extractUk
+        ? bundle.extractUk
+        : `${car.make} ${car.baseModel} — автомобіль, представлений у каталозі з кількома варіантами двигунів та трансмісій.`;
+
+      document.getElementById('detailHistory').innerHTML = `${descText}${modsHtml}`;
+
+      const sixPhotos = [
+        ...bundle.bodyPhotos.slice(0, 5).map((src, i) => ({ src, label: `Кузов ${i + 1}`, isEngine: false })),
+        { src: bundle.enginePhoto || FALLBACK_CAR_IMG, label: 'Двигун', isEngine: true }
+      ];
+
+      document.getElementById('detailGallery').innerHTML = sixPhotos.map((item) => `
+        <div class="photo-box">
+          <img src="${item.src}" alt="${car.model} — ${item.label}" onerror="this.src='${FALLBACK_CAR_IMG}'" />
+          <span class="photo-tag ${item.isEngine ? 'engine' : ''}">${item.label}</span>
+        </div>
+      `).join('');
+    }
+
+    function closeDetailView() {
+      document.getElementById('detailView').classList.remove('active');
+      document.getElementById('catalogView').style.display = 'block';
+    }
+
+    document.getElementById('backBtn').addEventListener('click', () => {
+      if (history.state && history.state.view === 'detail') {
+        history.back();
+      } else {
+        closeDetailView();
+      }
+    });
+
+    document.getElementById('logoBtn').addEventListener('click', closeDetailView);
+    window.addEventListener('popstate', closeDetailView);
+
+    document.getElementById('searchBtn').addEventListener('click', () => {
+      currentPage = 0;
+      applyFiltersAndRender();
+    });
+
+    ['make', 'model', 'body', 'fuel', 'drive', 'cylinders', 'year', 'textFilter'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', () => {
+        currentPage = 0;
+        applyFiltersAndRender();
+      });
+      document.getElementById(id).addEventListener('change', () => {
+        currentPage = 0;
+        applyFiltersAndRender();
+      });
+    });
+
+    document.getElementById('prevPageBtn').addEventListener('click', () => {
+      if (currentPage > 0) {
+        currentPage--;
+        applyFiltersAndRender();
+      }
+    });
+
+    document.getElementById('nextPageBtn').addEventListener('click', () => {
+      currentPage++;
+      applyFiltersAndRender();
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      ['make', 'model', 'body', 'fuel', 'drive', 'cylinders', 'year', 'textFilter'].forEach((id) => {
+        document.getElementById(id).value = '';
+      });
+      currentPage = 0;
+      applyFiltersAndRender();
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    loadDatabase();
+  </script>
+</body>
+</html>
