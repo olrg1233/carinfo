@@ -1,4 +1,4 @@
-const CACHE_NAME = 'car-finder-v1';
+const CACHE_NAME = 'car-finder-ninjas-v1';
 const ASSETS = [
   './',
   './index.html',
@@ -25,7 +25,7 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
-  // Запити до Apps Script беремо з мережі, а статику — спершу з кешу
+  // Запити до Apps Script завжди йдуть у мережу
   if (url.hostname.includes('script.google.com') || url.hostname.includes('script.googleusercontent.com')) {
     event.respondWith(fetch(event.request));
     return;
