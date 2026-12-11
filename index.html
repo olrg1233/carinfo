@@ -104,7 +104,6 @@
       margin-bottom: 14px;
     }
 
-    /* Сітка: 3 стовпчики на ПК, 1 на телефоні */
     .grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -117,7 +116,6 @@
       }
     }
 
-    /* Картка як на ескізі: фото зліва, текст справа */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -176,7 +174,6 @@
 
     .pagination button { width: auto; min-width: 120px; }
 
-    /* Модальне вікно деталей */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -295,7 +292,6 @@
     <button id="nextPageBtn" class="secondary" type="button">Наступна →</button>
   </div>
 
-  <!-- Модальне вікно деталей авто -->
   <div id="modalBackdrop" class="modal-backdrop">
     <div class="modal">
       <button id="modalCloseBtn" class="modal-close" type="button">✕ Закрити</button>
@@ -308,7 +304,7 @@
 
   <script>
     // Встав сюди свій URL розгорнутого Web App з Apps Script:
-    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxX57WcVCbUxVSxM2VOQGudKC34jQUiHO9vTiCVmcdYAe03y1muF6uW1Wkeu2PIJp8/exec';
+    const APPS_SCRIPT_URL = '';
 
     const COUNTRY_BY_MAKE = {
       audi: 'Німеччина', bmw: 'Німеччина', mercedes: 'Німеччина', 'mercedes-benz': 'Німеччина',
@@ -372,8 +368,6 @@
         Object.entries(q).forEach(([k, v]) => {
           if (v) params.set(k, v);
         });
-        params.set('limit', String(PAGE_SIZE));
-        params.set('offset', String(currentPage * PAGE_SIZE));
 
         const sep = APPS_SCRIPT_URL.includes('?') ? '&' : '?';
         const url = `${APPS_SCRIPT_URL}${sep}${params.toString()}`;
@@ -391,7 +385,6 @@
       }
     }
 
-    // Розумний пошук: спочатку точний збіг (напр. "E34"), потім збіг по цифрах ("34") без букв
     function filterAndSortCars(list, extraText) {
       if (!extraText) return list;
       const query = extraText.toLowerCase();
@@ -454,18 +447,23 @@
       const extraText = document.getElementById('textFilter').value.trim();
       const filtered = filterAndSortCars(rawCars, extraText);
 
-      const resultsEl = document.getElementById('results');
-      document.getElementById('status').textContent = `Показано: ${filtered.length} авто (сторінка ${currentPage + 1})`;
-      document.getElementById('pageInfo').textContent = `Сторінка ${currentPage + 1}`;
-      document.getElementById('prevPageBtn').disabled = currentPage === 0;
-      document.getElementById('nextPageBtn').disabled = rawCars.length < PAGE_SIZE;
+      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      if (currentPage >= totalPages) currentPage = totalPages - 1;
 
-      if (!filtered.length) {
+      const pageItems = filtered.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
+
+      const resultsEl = document.getElementById('results');
+      document.getElementById('status').textContent = `Знайдено: ${filtered.length} авто · Сторінка ${currentPage + 1} з ${totalPages}`;
+      document.getElementById('pageInfo').textContent = `Сторінка ${currentPage + 1} / ${totalPages}`;
+      document.getElementById('prevPageBtn').disabled = currentPage === 0;
+      document.getElementById('nextPageBtn').disabled = currentPage >= totalPages - 1;
+
+      if (!pageItems.length) {
         resultsEl.innerHTML = '<div class="status">Нічого не знайдено.</div>';
         return;
       }
 
-      resultsEl.innerHTML = filtered.map((car, idx) => {
+      resultsEl.innerHTML = pageItems.map((car, idx) => {
         const make = car.make || '—';
         const model = car.model || '—';
         const years = car.year || '—';
@@ -489,8 +487,7 @@
         `;
       }).join('');
 
-      // Підвантажуємо фото та вішаємо кліки на картки
-      filtered.forEach((car, idx) => {
+      pageItems.forEach((car, idx) => {
         const cardEl = resultsEl.querySelector(`.card[data-idx="${idx}"]`);
         cardEl.addEventListener('click', () => openModal(car));
 
@@ -546,18 +543,21 @@
     });
 
     document.getElementById('searchBtn').addEventListener('click', () => fetchCars(true));
-    document.getElementById('textFilter').addEventListener('input', renderFiltered);
+    document.getElementById('textFilter').addEventListener('input', () => {
+      currentPage = 0;
+      renderFiltered();
+    });
 
     document.getElementById('prevPageBtn').addEventListener('click', () => {
       if (currentPage > 0) {
         currentPage--;
-        fetchCars(false);
+        renderFiltered();
       }
     });
 
     document.getElementById('nextPageBtn').addEventListener('click', () => {
       currentPage++;
-      fetchCars(false);
+      renderFiltered();
     });
 
     document.getElementById('resetBtn').addEventListener('click', () => {
