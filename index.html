@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#111317" />
   <link rel="manifest" href="./manifest.json" />
-  <title>Car Spec Finder</title>
+  <title>Car Spec Finder (API-Ninjas)</title>
   <style>
     * {
       box-sizing: border-box;
@@ -23,11 +23,16 @@
     }
     .filters {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .actions {
+      display: flex;
       gap: 10px;
       margin-bottom: 14px;
     }
-    input, button {
+    input, select, button {
       width: 100%;
       padding: 10px 12px;
       border-radius: 8px;
@@ -47,6 +52,13 @@
     }
     button:hover {
       background: #1d4ed8;
+    }
+    button.secondary {
+      background: #232834;
+      border-color: #343b4d;
+    }
+    button.secondary:hover {
+      background: #2c3342;
     }
     .status {
       color: #9ca3af;
@@ -73,119 +85,156 @@
   </style>
 </head>
 <body>
-  <h2>Пошук авто за характеристиками</h2>
+  <h2>Пошук авто (API-Ninjas)</h2>
 
   <div class="filters">
-    <input id="q" type="text" placeholder="Марка, модель, двигун, шасі..." />
-    <input id="body" type="text" placeholder="Кузов (Sedan, Coupe, Wagon...)" />
-    <input id="hpMin" type="number" placeholder="Мін. потужність (к.с.)" />
-    <input id="weightMax" type="number" placeholder="Макс. вага (кг)" />
-    <button id="resetBtn" type="button">Скинути фільтри</button>
+    <input id="make" type="text" placeholder="Марка (напр. Mazda)" />
+    <input id="model" type="text" placeholder="Модель (напр. RX-8)" />
+    <input id="body" type="text" placeholder="Кузов (sedan, coupe...)" />
+    <select id="fuel">
+      <option value="">Пальне (будь-яке)</option>
+      <option value="gas">Gas (бензин)</option>
+      <option value="diesel">Diesel</option>
+      <option value="electricity">Electricity</option>
+      <option value="hybrid">Hybrid</option>
+    </select>
+    <select id="drive">
+      <option value="">Привід (будь-який)</option>
+      <option value="fwd">FWD</option>
+      <option value="rwd">RWD</option>
+      <option value="awd">AWD</option>
+      <option value="4wd">4WD</option>
+    </select>
+    <input id="cylinders" type="number" placeholder="Циліндри (напр. 6)" />
+    <input id="year" type="number" placeholder="Рік (напр. 2004)" />
+    <input id="textFilter" type="text" placeholder="Дод. пошук по тексту..." />
   </div>
 
-  <div id="status" class="status">Завантаження даних...</div>
+  <div class="actions">
+    <button id="searchBtn" type="button">Знайти</button>
+    <button id="resetBtn" class="secondary" type="button">Скинути</button>
+  </div>
+
+  <div id="status" class="status">Завантаження...</div>
   <div id="results"></div>
 
   <script>
-    // Встав сюди URL твого задеплоєного Apps Script Web App (https://script.google.com/macros/s/.../exec)
-    // Якщо залишити порожнім — працюватимуть демо-дані.
+    // Встав сюди свій URL розгорнутого Web App з Apps Script:
+    // https://script.google.com/macros/s/ВАШ_ID/exec
     const APPS_SCRIPT_URL = '';
 
     const DEMO_CARS = [
-      { brand: 'Mitsubishi', model: 'Lancer Evolution X', engine: '2.0 Turbo 4B11T', body: 'Sedan', hp: 295, weight: 1540 },
-      { brand: 'Mazda', model: 'RX-8', engine: '1.3 Renesis Rotary', body: 'Coupe', hp: 231, weight: 1390 },
-      { brand: 'Lexus', model: 'GS 300 (S160)', engine: '3.0 2JZ-GE', body: 'Sedan', hp: 222, weight: 1640 },
-      { brand: 'Toyota', model: 'MR2 Spyder', engine: '1.8 1ZZ-FE', body: 'Roadster', hp: 140, weight: 996 }
+      { make: 'Mitsubishi', model: 'Lancer Evolution X', year: 2010, class: 'sedan', fuel_type: 'gas', drive: 'awd', cylinders: 4, horsepower: 291 },
+      { make: 'Mazda', model: 'RX-8', year: 2004, class: 'coupe', fuel_type: 'gas', drive: 'rwd', cylinders: null, horsepower: 232 },
+      { make: 'Lexus', model: 'GS 300', year: 2001, class: 'sedan', fuel_type: 'gas', drive: 'rwd', cylinders: 6, horsepower: 220 },
+      { make: 'Toyota', model: 'MR2 Spyder', year: 2002, class: 'convertible', fuel_type: 'gas', drive: 'rwd', cylinders: 4, horsepower: 138 }
     ];
 
-    let cars = [];
+    let rawCars = [];
 
-    function parseNumber(val) {
-      if (typeof val === 'number') return Number.isFinite(val) ? val : null;
-      if (!val) return null;
-      const match = String(val).replace(',', '.').match(/-?\d+(\.\d+)?/);
-      return match ? parseFloat(match[0]) : null;
-    }
-
-    function normalizeCar(raw) {
+    function getQueryParams() {
       return {
-        brand: raw.brand || raw.make || '',
-        model: raw.model || '',
-        engine: raw.engine || raw.engine_type || raw.motor || '',
-        body: raw.body || raw.bodytype || raw.body_type || '',
-        hp: parseNumber(raw.hp ?? raw.horsepower ?? raw.power),
-        weight: parseNumber(raw.weight ?? raw.curb_weight ?? raw.mass)
+        make: document.getElementById('make').value.trim(),
+        model: document.getElementById('model').value.trim(),
+        body: document.getElementById('body').value.trim(),
+        fuel: document.getElementById('fuel').value.trim(),
+        drive: document.getElementById('drive').value.trim(),
+        cylinders: document.getElementById('cylinders').value.trim(),
+        year: document.getElementById('year').value.trim()
       };
     }
 
-    async function loadCars() {
+    async function fetchCars() {
       const statusEl = document.getElementById('status');
+      const q = getQueryParams();
 
       if (!APPS_SCRIPT_URL) {
-        cars = DEMO_CARS.map(normalizeCar);
-        statusEl.textContent = `Демо-режим: ${cars.length} авто`;
-        render();
+        rawCars = DEMO_CARS;
+        statusEl.textContent = `Демо-режим (впиши APPS_SCRIPT_URL для живих даних): ${rawCars.length} записів`;
+        renderFiltered();
         return;
       }
 
+      statusEl.textContent = 'Запит до бази через Apps Script...';
+
       try {
-        const res = await fetch(APPS_SCRIPT_URL);
+        const params = new URLSearchParams();
+        Object.entries(q).forEach(([k, v]) => {
+          if (v) params.set(k, v);
+        });
+
+        const separator = APPS_SCRIPT_URL.includes('?') ? '&' : '?';
+        const url = `${APPS_SCRIPT_URL}${separator}${params.toString()}`;
+
+        const res = await fetch(url);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
         const data = await res.json();
-        const list = Array.isArray(data.results) ? data.results : (Array.isArray(data) ? data : []);
-        cars = list.map(normalizeCar);
-        statusEl.textContent = `Завантажено авто: ${cars.length}`;
-        render();
+        if (data.error) throw new Error(data.error);
+
+        rawCars = Array.isArray(data.results) ? data.results : [];
+        statusEl.textContent = `Отримано записів: ${rawCars.length}`;
+        renderFiltered();
       } catch (err) {
-        statusEl.textContent = `Помилка завантаження: ${err.message}`;
+        statusEl.textContent = `Помилка: ${err.message}`;
       }
     }
 
-    function render() {
-      const q = document.getElementById('q').value.trim().toLowerCase();
-      const bodyFilter = document.getElementById('body').value.trim().toLowerCase();
-      const hpMinVal = document.getElementById('hpMin').value;
-      const weightMaxVal = document.getElementById('weightMax').value;
+    function renderFiltered() {
+      const extraText = document.getElementById('textFilter').value.trim().toLowerCase();
+      const q = getQueryParams();
 
-      const hpMin = hpMinVal !== '' ? Number(hpMinVal) : null;
-      const weightMax = weightMaxVal !== '' ? Number(weightMaxVal) : null;
+      const filtered = rawCars.filter((car) => {
+        if (q.make && !String(car.make || '').toLowerCase().includes(q.make.toLowerCase())) return false;
+        if (q.model && !String(car.model || '').toLowerCase().includes(q.model.toLowerCase())) return false;
+        if (q.body && !String(car.class || car.body || '').toLowerCase().includes(q.body.toLowerCase())) return false;
+        if (q.fuel && String(car.fuel_type || '').toLowerCase() !== q.fuel.toLowerCase()) return false;
+        if (q.drive && String(car.drive || '').toLowerCase() !== q.drive.toLowerCase()) return false;
+        if (q.cylinders && String(car.cylinders ?? '') !== String(q.cylinders)) return false;
+        if (q.year && String(car.year ?? '') !== String(q.year)) return false;
 
-      const filtered = cars.filter((car) => {
-        const hay = `${car.brand} ${car.model} ${car.engine} ${car.body}`.toLowerCase();
-        if (q && !hay.includes(q)) return false;
-        if (bodyFilter && !car.body.toLowerCase().includes(bodyFilter)) return false;
-        if (hpMin !== null && (car.hp === null || car.hp < hpMin)) return false;
-        if (weightMax !== null && (car.weight === null || car.weight > weightMax)) return false;
+        if (extraText) {
+          const blob = JSON.stringify(car).toLowerCase();
+          if (!blob.includes(extraText)) return false;
+        }
         return true;
       });
 
       const resultsEl = document.getElementById('results');
-      const statusEl = document.getElementById('status');
-      statusEl.textContent = `Знайдено: ${filtered.length} з ${cars.length}`;
+      document.getElementById('status').textContent = `Показано: ${filtered.length} (отримано: ${rawCars.length})`;
 
       if (!filtered.length) {
-        resultsEl.innerHTML = '<div class="status">Нічого не знайдено під такі параметри.</div>';
+        resultsEl.innerHTML = '<div class="status">Нічого не знайдено. Спробуй змінити параметри або натиснути «Знайти».</div>';
         return;
       }
 
-      resultsEl.innerHTML = filtered.map((car) => `
-        <div class="card">
-          <div class="title">${car.brand} ${car.model}</div>
-          <div class="meta">Двигун: ${car.engine || '—'} · Кузов: ${car.body || '—'}</div>
-          <div class="meta">Потужність: ${car.hp !== null ? `${car.hp} к.с.` : '—'} · Вага: ${car.weight !== null ? `${car.weight} кг` : '—'}</div>
-        </div>
-      `).join('');
+      resultsEl.innerHTML = filtered.map((car) => {
+        const title = `${car.make || ''} ${car.model || ''} ${car.year ? `(${car.year})` : ''}`.trim();
+        const bodyType = car.class || car.body || '—';
+        const fuel = car.fuel_type || '—';
+        const drive = car.drive ? String(car.drive).toUpperCase() : '—';
+        const cyl = car.cylinders ?? '—';
+        const hp = car.horsepower ?? car.hp ?? '—';
+        const trans = car.transmission || '—';
+
+        return `
+          <div class="card">
+            <div class="title">${title}</div>
+            <div class="meta">Кузов/клас: ${bodyType} · Пальне: ${fuel} · Привід: ${drive}</div>
+            <div class="meta">Циліндри: ${cyl} · Потужність: ${hp} · КПП: ${trans}</div>
+          </div>
+        `;
+      }).join('');
     }
 
-    ['q', 'body', 'hpMin', 'weightMax'].forEach((id) => {
-      document.getElementById(id).addEventListener('input', render);
-    });
+    document.getElementById('searchBtn').addEventListener('click', fetchCars);
+    document.getElementById('textFilter').addEventListener('input', renderFiltered);
 
     document.getElementById('resetBtn').addEventListener('click', () => {
-      ['q', 'body', 'hpMin', 'weightMax'].forEach((id) => {
+      ['make', 'model', 'body', 'fuel', 'drive', 'cylinders', 'year', 'textFilter'].forEach((id) => {
         document.getElementById(id).value = '';
       });
-      render();
+      fetchCars();
     });
 
     if ('serviceWorker' in navigator) {
@@ -194,7 +243,7 @@
       });
     }
 
-    loadCars();
+    fetchCars();
   </script>
 </body>
 </html>
