@@ -29,80 +29,47 @@
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
       margin: 0; cursor: pointer;
     }
-
-    /* ========== ФІЛЬТРИ ========== */
     .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
     .actions { display: flex; gap: 10px; margin-bottom: 14px; }
 
-    .autocomplete-wrapper { position: relative; }
-    .autocomplete-wrapper input, .autocomplete-wrapper select {
+    .filters input, .filters select, .actions button {
       width: 100%; padding: 10px 12px; border-radius: 8px;
       border: 1px solid var(--border); background: var(--card);
       color: var(--text); font-size: 14px; outline: none;
       transition: border-color 0.2s, box-shadow 0.2s;
     }
-    .autocomplete-wrapper input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-glow); }
-    .autocomplete-wrapper input::placeholder { color: #6b7280; }
+    .filters input:focus, .filters select:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-glow); }
+    .filters input::placeholder { color: #6b7280; }
 
+    .autocomplete-wrapper { position: relative; }
     .autocomplete-list {
-      position: absolute;
-      top: calc(100% + 4px);
-      left: 0; right: 0;
-      max-height: 220px;
-      overflow-y: auto;
-      background: #1a1a22;
-      border: 1px solid var(--accent);
-      border-radius: 8px;
-      z-index: 100;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+      position: absolute; top: calc(100% + 4px); left: 0; right: 0;
+      max-height: 220px; overflow-y: auto;
+      background: #1a1a22; border: 1px solid var(--accent); border-radius: 8px;
+      z-index: 100; box-shadow: 0 10px 30px rgba(0,0,0,0.6);
       animation: dropdownIn 0.18s ease-out;
     }
-    @keyframes dropdownIn {
-      from { opacity: 0; transform: translateY(-6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    @keyframes dropdownIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
     .autocomplete-item {
-      padding: 9px 12px;
-      cursor: pointer;
-      font-size: 13px;
-      border-bottom: 1px solid #26262e;
-      transition: background 0.12s;
+      padding: 9px 12px; cursor: pointer; font-size: 13px;
+      border-bottom: 1px solid #26262e; transition: background 0.12s;
     }
     .autocomplete-item:last-child { border-bottom: none; }
     .autocomplete-item:hover, .autocomplete-item.active {
-      background: linear-gradient(90deg, rgba(255,69,0,0.18), rgba(255,106,0,0.08));
-      color: #fff;
+      background: linear-gradient(90deg, rgba(255,69,0,0.18), rgba(255,106,0,0.08)); color: #fff;
     }
-    .autocomplete-item mark {
-      background: transparent;
-      color: var(--accent-2);
-      font-weight: 700;
-    }
-    .autocomplete-empty {
-      padding: 10px 12px; color: var(--muted); font-size: 12px; text-align: center;
-    }
-
-    /* Звичайні інпути (без autocomplete) */
-    input:not(.autocomplete-wrapper input), select {
-      width: 100%; padding: 10px 12px; border-radius: 8px;
-      border: 1px solid var(--border); background: var(--card);
-      color: var(--text); font-size: 14px; outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-    input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-glow); }
-    input::placeholder { color: #6b7280; }
+    .autocomplete-item mark { background: transparent; color: var(--accent-2); font-weight: 700; }
+    .autocomplete-empty { padding: 10px 12px; color: var(--muted); font-size: 12px; text-align: center; }
 
     button {
       background: linear-gradient(135deg, #e11d48, #ff5500);
-      border: none; font-weight: 700; cursor: pointer;
+      border: none; font-weight: 700; cursor: pointer; color: #fff;
       transition: opacity 0.15s, transform 0.1s;
-      padding: 10px 12px; border-radius: 8px; color: #fff; font-size: 14px;
     }
     button:hover { opacity: 0.9; } button:active { transform: scale(0.98); }
     button.secondary { background: #1f1f26; border: 1px solid var(--border); }
     button:disabled { opacity: 0.4; cursor: not-allowed; }
 
-    /* ========== СТАТУС ========== */
     .status { color: var(--muted); font-size: 13px; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
     .spinner {
       width: 14px; height: 14px; border: 2px solid var(--muted);
@@ -111,19 +78,14 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* ========== СІТКА КАРТОК ========== */
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 12px;
       padding: 12px; display: flex; gap: 12px; cursor: pointer;
       transition: border-color 0.2s, transform 0.15s, box-shadow 0.2s;
-      opacity: 0;
-      animation: cardIn 0.35s ease-out forwards;
+      opacity: 0; animation: cardIn 0.35s ease-out forwards;
     }
-    @keyframes cardIn {
-      from { opacity: 0; transform: translateY(12px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    @keyframes cardIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
     .card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
     .card-img-wrapper {
       width: 130px; min-width: 130px; height: 115px; border-radius: 8px;
@@ -139,29 +101,14 @@
     .pagination { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 20px; }
     .pagination button { width: auto; min-width: 120px; }
 
-    /* ========== ПЕРЕХОДИ МІЖ ВИГЛЯДАМИ ========== */
-    #catalogView, .detail-view {
-      transition: opacity 0.25s ease, transform 0.25s ease;
-    }
+    #catalogView { transition: opacity 0.25s ease, transform 0.25s ease; }
     #catalogView.fade-out { opacity: 0; transform: translateY(8px); pointer-events: none; }
-    #catalogView.fade-in  { opacity: 1; transform: translateY(0); }
 
     .detail-view { display: none; max-width: 920px; margin: 0 auto; }
-    .detail-view.active {
-      display: block;
-      animation: detailIn 0.35s ease-out;
-    }
-    @keyframes detailIn {
-      from { opacity: 0; transform: translateY(18px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-    .detail-view.fade-out {
-      animation: detailOut 0.22s ease-in forwards;
-    }
-    @keyframes detailOut {
-      from { opacity: 1; transform: translateY(0); }
-      to   { opacity: 0; transform: translateY(12px); }
-    }
+    .detail-view.active { display: block; animation: detailIn 0.35s ease-out; }
+    @keyframes detailIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+    .detail-view.fade-out { animation: detailOut 0.22s ease-in forwards; }
+    @keyframes detailOut { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(12px); } }
 
     .back-btn { width: auto; padding: 8px 16px; margin-bottom: 16px; background: #1f1f26; border: 1px solid var(--border); display: inline-flex; align-items: center; gap: 6px; color: #fff; border-radius: 8px; font-size: 14px; cursor: pointer; }
     .detail-header { margin-bottom: 16px; }
@@ -261,7 +208,7 @@
   <script>
     const OPEN_DB_URL = 'https://raw.githubusercontent.com/gor3a/vehicle-makes-models/main/data/json/all.json';
     const FALLBACK_CAR_IMG = 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=640&q=80';
-    const STORAGE_CACHE_KEY = 'carinfo_media_cache_v4';
+    const STORAGE_CACHE_KEY = 'carinfo_media_cache_v5';
 
     const COUNTRY_BY_MAKE = {
       acura:'Японія / США', audi:'Німеччина', bmw:'Німеччина', mercedes:'Німеччина', 'mercedes-benz':'Німеччина',
@@ -276,14 +223,11 @@
     const PAGE_SIZE = 50;
     let currentPage = 0;
     let allCars = [];
-
-    // Унікальні значення для autocomplete
     const uniqueMakes = new Set();
-    const uniqueModels = new Map(); // make -> Set(models)
+    const uniqueModels = new Map();
 
     const persistentCache = loadPersistentCache();
     const thumbMemCache = new Map(Object.entries(persistentCache.thumbs || {}));
-    const detailMemCache = new Map(Object.entries(persistentCache.details || {}));
     const poolMemCache = new Map();
 
     function loadPersistentCache() {
@@ -292,8 +236,7 @@
     function savePersistentCache() {
       try {
         localStorage.setItem(STORAGE_CACHE_KEY, JSON.stringify({
-          thumbs: Object.fromEntries([...thumbMemCache.entries()].slice(-500)),
-          details: Object.fromEntries([...detailMemCache.entries()].slice(-200))
+          thumbs: Object.fromEntries([...thumbMemCache.entries()].slice(-500))
         }));
       } catch {}
     }
@@ -302,6 +245,7 @@
       for (let i = 0; i < s.length; i++) { h = ((h << 5) - h) + s.charCodeAt(i); h |= 0; }
       return Math.abs(h);
     }
+    function escapeReg(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 
     /* ============ THROTTLER API ============ */
     let apiChain = Promise.resolve();
@@ -323,7 +267,36 @@
       return apiChain;
     }
 
-    /* ============ МЕДІА ============ */
+    /* ============ ВАЛІДАЦІЯ РЕЛЕВАНТНОСТІ (фікс "гурту Ace of Base") ============ */
+
+    const CAR_HINT = /\b(car|cars|automobile|automobiles|vehicle|vehicles|roadster|coup[eé]|convertible|cabriolet|estate car|hatchback|saloon|sedan|sports car|sport utility|pickup|van|engine|wheelbase|body style|model range|manufactured|manufactured by|produced by|introduced in|discontinued|assembly|platform|transmission|drivetrain|horsepower|torque|overhead|cylinder|carburetor|fuel injection)\b/i;
+
+    const NON_CAR_HINT = /\b(band|music group|musical group|musician|singer|songwriter|album|single|song|rapper|pop group|rock band|heavy metal|jazz|composer|television series|television program|film|movie|actor|actress|novel|video game|football|soccer|basketball|cricket|baseball|tennis|politician|university|college|school|river|lake|mountain|village|municipality|airline|aircraft|weapon|caliber|pistol|rifle|software|operating system|smartphone)\b/i;
+
+    function articleLooksLikeCar(page) {
+      if (!page) return false;
+      const title = page.title || '';
+      if (/\(disambiguation\)/i.test(title)) return false;
+      if (/\((band|musician|singer|group|album|film|novel|footballer)\)/i.test(title)) return false;
+      const hay = `${title}. ${page.extract || ''}`;
+      if (!CAR_HINT.test(hay)) return false;
+      if (NON_CAR_HINT.test(hay) && !CAR_HINT.test(page.extract || '')) return false;
+      return true;
+    }
+
+    // Ім'я файлу на Commons має містити назву моделі як окреме слово
+    function fileHasModelToken(fileName, make, baseModel) {
+      const n = String(fileName).toLowerCase().replace(/[_\-.]/g, ' ');
+      const model = String(baseModel).toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (!model) return true;
+      const modelRe = new RegExp(`(^|\\s)${escapeReg(model)}(\\s|$)`);
+      if (modelRe.test(n)) return true;
+      // короткі коди типу "m3", "e34"
+      const code = String(baseModel).toLowerCase();
+      if (code.length <= 4 && new RegExp(`(^|[^a-z0-9])${escapeReg(code)}([^a-z0-9]|$)`).test(n)) return true;
+      return false;
+    }
+
     function classifyFile(fileName) {
       const n = String(fileName || '').toLowerCase();
       if (/(logo|badge|emblem|flag|icon|map|coat_of_arms|wordmark|seal|crest|diagram|chart|graph|table|\.svg)/.test(n)) return 'bad';
@@ -340,19 +313,31 @@
       const a = w / h;
       return a >= 0.9 && a <= 2.9;
     }
-    async function findCarArticle(query) {
-      const url = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrnamespace=0&gsrsearch=${encodeURIComponent(query)}&gsrlimit=4&prop=pageimages|extracts&piprop=thumbnail|name&pithumbsize=720&exintro&explaintext&redirects=1&format=json&origin=*`;
-      const res = await apiFetch(url);
-      if (!res) return null;
-      try {
-        const data = await res.json();
-        const pages = Object.values(data?.query?.pages || {});
-        pages.sort((a, b) => (a.index ?? 99) - (b.index ?? 99));
-        const good = pages.find(p => p?.thumbnail?.source && !['bad','document'].includes(classifyFile(p.pageimage || '')));
-        return good || pages[0] || null;
-      } catch { return null; }
+
+    /* ============ ПОШУК СТАТТІ (з валідацією) ============ */
+    async function findCarArticle(make, baseModel, year) {
+      const queries = [];
+      if (year) queries.push(`"${make} ${baseModel}" ${year}`);
+      queries.push(`"${make} ${baseModel}" car`);
+      queries.push(`${make} ${baseModel} automobile`);
+
+      for (const q of queries) {
+        const url = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrnamespace=0&gsrsearch=${encodeURIComponent(q)}&gsrlimit=5&prop=pageimages|extracts&piprop=thumbnail|name&pithumbsize=720&exintro&explaintext&redirects=1&format=json&origin=*`;
+        const res = await apiFetch(url);
+        if (!res) continue;
+        try {
+          const data = await res.json();
+          const pages = Object.values(data?.query?.pages || {}).sort((a, b) => (a.index ?? 99) - (b.index ?? 99));
+          const withPhoto = pages.find(p => articleLooksLikeCar(p) && p?.thumbnail?.source && !['bad','document'].includes(classifyFile(p.pageimage || '')));
+          if (withPhoto) return withPhoto;
+          const anyCar = pages.find(p => articleLooksLikeCar(p));
+          if (anyCar) return anyCar;
+        } catch {}
+      }
+      return null;
     }
-    async function commonsPhotos(query, want, limit = 14) {
+
+    async function commonsPhotos(query, want, make, baseModel, limit = 14) {
       const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(query + ' filetype:bitmap')}&gsrlimit=${limit}&prop=imageinfo&iiprop=url|size|mime&iiurlwidth=800&format=json&origin=*`;
       const res = await apiFetch(url);
       if (!res) return [];
@@ -365,34 +350,43 @@
           const name = (p.title || '').replace(/^File:/i, '');
           if (classifyFile(name) !== want) continue;
           if (!photoUsable(info)) continue;
+          if (!fileHasModelToken(name, make, baseModel)) continue;
           out.push({ url: info.thumburl || info.url, name });
         }
         return out;
       } catch { return []; }
     }
+
+    /* ============ ПУЛ ФОТО ============ */
     async function getModelPool(car) {
       const key = `${car.make}|${car.baseModel}|${car.generation}`.toLowerCase();
       if (poolMemCache.has(key)) return poolMemCache.get(key);
-      const cleanGen = car.generation.replace(/\(\d{4}\)/, '').trim();
-      const art = await findCarArticle(`${car.make} ${car.baseModel} ${cleanGen}`.trim()) || await findCarArticle(`${car.make} ${car.baseModel}`);
+
+      const genYear = (car.generation.match(/\((\d{4})\)/) || [])[1] || '';
+      const art = await findCarArticle(car.make, car.baseModel, genYear);
+
       const pool = { body: [], interior: [], engine: [], extract: art?.extract || '' };
       if (art?.thumbnail?.source) pool.body.push({ url: art.thumbnail.source });
-      const ext = await commonsPhotos(`${car.make} ${car.baseModel} exterior`, 'exterior');
+
+      const ext = await commonsPhotos(`"${car.make} ${car.baseModel}" exterior`, 'exterior', car.make, car.baseModel);
       for (const im of ext) {
         if (!pool.body.some((b) => b.url === im.url)) pool.body.push(im);
         if (pool.body.length >= 6) break;
       }
-      pool.interior = await commonsPhotos(`${car.make} ${car.baseModel} interior`, 'interior', 8);
-      pool.engine = await commonsPhotos(`${car.make} ${car.baseModel} engine`, 'engine', 8);
+      pool.interior = await commonsPhotos(`"${car.make} ${car.baseModel}" interior`, 'interior', car.make, car.baseModel, 10);
+      pool.engine = await commonsPhotos(`"${car.make} ${car.baseModel}" engine`, 'engine', car.make, car.baseModel, 10);
+
       poolMemCache.set(key, pool);
       return pool;
     }
+
     function pickRot(arr, offset, count) {
       if (!arr || !arr.length) return [];
       const out = [];
       for (let i = 0; i < Math.min(count, arr.length); i++) out.push(arr[(offset + i) % arr.length]);
       return out;
     }
+
     async function getModPhotos(car) {
       const pool = await getModelPool(car);
       const off = hashStr(car.model);
@@ -400,20 +394,23 @@
       if (!engine.length) {
         const vol = car.displacement ? ` ${car.displacement}L` : '';
         const fuel = car.fuel === 'diesel' ? ' diesel' : car.fuel === 'electricity' ? ' electric motor' : '';
-        engine = await commonsPhotos(`${car.make} ${car.baseModel}${vol}${fuel} engine`, 'engine', 6);
-        engine = engine.slice(0, 1);
+        const found = await commonsPhotos(`"${car.make} ${car.baseModel}"${vol}${fuel} engine`, 'engine', car.make, car.baseModel, 8);
+        engine = found.slice(0, 1);
       }
       return { body: pickRot(pool.body, off, 4), interior: pickRot(pool.interior, off, 1), engine, extract: pool.extract };
     }
+
     async function getQuickBodyThumb(car) {
       const key = `${car.make}|${car.baseModel}`.toLowerCase();
       if (thumbMemCache.has(key)) return thumbMemCache.get(key);
-      const art = await findCarArticle(`${car.make} ${car.baseModel}`);
-      const src = art?.thumbnail?.source && !['bad','document'].includes(classifyFile(art.pageimage || '')) ? art.thumbnail.source : FALLBACK_CAR_IMG;
+      const art = await findCarArticle(car.make, car.baseModel);
+      const src = art?.thumbnail?.source && !['bad','document'].includes(classifyFile(art.pageimage || ''))
+        ? art.thumbnail.source : FALLBACK_CAR_IMG;
       thumbMemCache.set(key, src);
       savePersistentCache();
       return src;
     }
+
     async function translateToUk(text) {
       if (!text) return null;
       try {
@@ -501,7 +498,7 @@
       }
     }
 
-    /* ============ AUTOCOMPLETE ІНДЕКС ============ */
+    /* ============ AUTOCOMPLETE ============ */
     function buildAutocompleteIndex() {
       uniqueMakes.clear();
       uniqueModels.clear();
@@ -513,127 +510,79 @@
         }
       }
     }
-
     function highlightMatch(text, query) {
       if (!query) return text;
       const q = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       return text.replace(new RegExp(`(${q})`, 'gi'), '<mark>$1</mark>');
     }
-
     function setupAutocomplete(inputId, type) {
       const wrapper = document.querySelector(`.autocomplete-wrapper[data-type="${type}"]`);
       const input = document.getElementById(inputId);
       if (!wrapper || !input) return;
+      let listEl = null, activeIndex = -1, currentItems = [];
 
-      let listEl = null;
-      let activeIndex = -1;
-      let currentItems = [];
-
-      const closeList = () => {
-        if (listEl) { listEl.remove(); listEl = null; }
-        activeIndex = -1;
-        currentItems = [];
-      };
-
+      const closeList = () => { if (listEl) { listEl.remove(); listEl = null; } activeIndex = -1; currentItems = []; };
       const renderList = (items) => {
         closeList();
-        if (!items.length) return;
         listEl = document.createElement('div');
         listEl.className = 'autocomplete-list';
-        items.forEach((item, idx) => {
-          const div = document.createElement('div');
-          div.className = 'autocomplete-item';
-          div.innerHTML = highlightMatch(item, input.value.trim());
-          div.addEventListener('mousedown', (e) => {
-            e.preventDefault();
-            selectItem(item);
+        if (!items.length) {
+          listEl.innerHTML = '<div class="autocomplete-empty">Нічого не знайдено</div>';
+        } else {
+          items.forEach((item) => {
+            const div = document.createElement('div');
+            div.className = 'autocomplete-item';
+            div.innerHTML = highlightMatch(item, input.value.trim());
+            div.addEventListener('mousedown', (e) => { e.preventDefault(); selectItem(item); });
+            listEl.appendChild(div);
           });
-          listEl.appendChild(div);
-        });
+        }
         wrapper.appendChild(listEl);
         currentItems = items;
         activeIndex = -1;
       };
-
       const selectItem = (value) => {
         input.value = value;
         closeList();
         currentPage = 0;
         applyFiltersAndRender();
       };
-
+      const updateActive = () => {
+        const items = listEl.querySelectorAll('.autocomplete-item');
+        items.forEach((el, i) => el.classList.toggle('active', i === activeIndex));
+        if (activeIndex >= 0 && items[activeIndex]) items[activeIndex].scrollIntoView({ block: 'nearest' });
+      };
       const updateList = () => {
         const q = input.value.trim().toLowerCase();
         if (q.length < 2) { closeList(); return; }
-
         let candidates = [];
         if (type === 'make') {
           candidates = [...uniqueMakes].filter((m) => m.toLowerCase().includes(q)).slice(0, 10);
         } else {
-          // model: якщо вибрана марка — фільтруємо по ній, інакше — всі моделі
           const makeQ = document.getElementById('make').value.trim().toLowerCase();
           let pool = [];
-          if (makeQ) {
-            const matchedMake = [...uniqueMakes].find((m) => m.toLowerCase() === makeQ);
-            if (matchedMake && uniqueModels.has(matchedMake)) {
-              pool = [...uniqueModels.get(matchedMake)];
-            }
-          }
+          const matchedMake = [...uniqueMakes].find((m) => m.toLowerCase() === makeQ);
+          if (matchedMake && uniqueModels.has(matchedMake)) pool = [...uniqueModels.get(matchedMake)];
           if (!pool.length) {
-            // fallback: всі унікальні моделі
             const allModels = new Set();
             uniqueModels.forEach((s) => s.forEach((m) => allModels.add(m)));
             pool = [...allModels];
           }
           candidates = pool.filter((m) => m.toLowerCase().includes(q)).slice(0, 10);
         }
-
-        if (!candidates.length) {
-          renderList([]);
-          // Покажемо "нічого не знайдено"
-          listEl = document.createElement('div');
-          listEl.className = 'autocomplete-list';
-          listEl.innerHTML = '<div class="autocomplete-empty">Нічого не знайдено</div>';
-          wrapper.appendChild(listEl);
-          return;
-        }
         renderList(candidates);
       };
 
       input.addEventListener('input', updateList);
       input.addEventListener('focus', () => { if (input.value.trim().length >= 2) updateList(); });
-
       input.addEventListener('keydown', (e) => {
         if (!listEl) return;
-        if (e.key === 'ArrowDown') {
-          e.preventDefault();
-          activeIndex = Math.min(activeIndex + 1, currentItems.length - 1);
-          updateActive();
-        } else if (e.key === 'ArrowUp') {
-          e.preventDefault();
-          activeIndex = Math.max(activeIndex - 1, 0);
-          updateActive();
-        } else if (e.key === 'Enter') {
-          if (activeIndex >= 0 && currentItems[activeIndex]) {
-            e.preventDefault();
-            selectItem(currentItems[activeIndex]);
-          }
-        } else if (e.key === 'Escape') {
-          closeList();
-        }
+        if (e.key === 'ArrowDown') { e.preventDefault(); activeIndex = Math.min(activeIndex + 1, currentItems.length - 1); updateActive(); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); activeIndex = Math.max(activeIndex - 1, 0); updateActive(); }
+        else if (e.key === 'Enter') { if (activeIndex >= 0 && currentItems[activeIndex]) { e.preventDefault(); selectItem(currentItems[activeIndex]); } }
+        else if (e.key === 'Escape') closeList();
       });
-
-      const updateActive = () => {
-        const items = listEl.querySelectorAll('.autocomplete-item');
-        items.forEach((el, i) => el.classList.toggle('active', i === activeIndex));
-        if (activeIndex >= 0 && items[activeIndex]) {
-          items[activeIndex].scrollIntoView({ block: 'nearest' });
-        }
-      };
-
-      document.addEventListener('click', (e) => {
-        if (!wrapper.contains(e.target)) closeList();
-      });
+      document.addEventListener('click', (e) => { if (!wrapper.contains(e.target)) closeList(); });
     }
 
     /* ============ ФІЛЬТРИ ============ */
@@ -756,38 +705,27 @@
       </div>`;
     }
 
-    /* ============ ПЕРЕХОДИ МІЖ ВИГЛЯДАМИ ============ */
+    /* ============ ПЕРЕХОДИ ============ */
     function showDetailView(car, pushState = true) {
       const catalog = document.getElementById('catalogView');
       const detail = document.getElementById('detailView');
-
       catalog.classList.add('fade-out');
-
       setTimeout(() => {
         catalog.style.display = 'none';
         catalog.classList.remove('fade-out');
-
         detail.classList.add('active');
         window.scrollTo({ top: 0, behavior: 'smooth' });
         if (pushState) history.pushState({ view: 'detail' }, '');
-
         fillDetailView(car);
       }, 220);
     }
-
     function hideDetailView() {
       const catalog = document.getElementById('catalogView');
       const detail = document.getElementById('detailView');
-
       detail.classList.add('fade-out');
-
       setTimeout(() => {
         detail.classList.remove('active', 'fade-out');
         catalog.style.display = 'block';
-        // Форсуємо reflow щоб анімація спрацювала
-        void catalog.offsetWidth;
-        catalog.classList.add('fade-in');
-        setTimeout(() => catalog.classList.remove('fade-in'), 260);
       }, 220);
     }
 
@@ -800,7 +738,7 @@
       historyEl.className = 'detail-history';
       historyEl.innerHTML = '<div class="spinner"></div> Завантаження опису...';
       document.getElementById('detailGallery').innerHTML =
-        Array.from({ length: 6 }, (_, i) => `<div class="photo-box placeholder"><div class="spinner"></div></div>`).join('');
+        Array.from({ length: 6 }, () => `<div class="photo-box placeholder"><div class="spinner"></div></div>`).join('');
 
       const siblingMods = [...new Set(allCars.filter((c) => c.make === car.make && c.baseModel === car.baseModel).map((c) => c.model))].slice(0, 8);
       document.getElementById('detailSpecs').innerHTML =
@@ -849,9 +787,7 @@
       }
     };
 
-    function openDetailView(car, pushState = true) {
-      showDetailView(car, pushState);
-    }
+    function openDetailView(car, pushState = true) { showDetailView(car, pushState); }
 
     /* ============ ПОДІЇ ============ */
     document.getElementById('backBtn').addEventListener('click', () => {
@@ -864,7 +800,6 @@
     window.addEventListener('popstate', () => {
       if (document.getElementById('detailView').classList.contains('active')) hideDetailView();
     });
-
     document.getElementById('searchBtn').addEventListener('click', () => { currentPage = 0; applyFiltersAndRender(); });
     ['body','fuel','drive','cylinders','year','textFilter'].forEach((id) => {
       const el = document.getElementById(id);
@@ -878,7 +813,6 @@
       currentPage = 0; applyFiltersAndRender();
     });
 
-    // Ініціалізація autocomplete
     setupAutocomplete('make', 'make');
     setupAutocomplete('model', 'model');
 
