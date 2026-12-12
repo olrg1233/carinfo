@@ -358,69 +358,41 @@
     }
 
     /* ============ ПУЛ ФОТО ============ */
-    async function getModelPool(car) {
-      const key = `${car.make}|${car.baseModel}|${car.generation}`.toLowerCase();
-      if (poolMemCache.has(key)) return poolMemCache.get(key);
+    // Замість пошуку в реальному часі — беремо з бази
+async function getQuickBodyThumb(car) {
+  const key = `${car.make}|${car.baseModel}`.toLowerCase();
+  if (thumbMemCache.has(key)) return thumbMemCache.get(key);
+  
+  // Шукаємо фото в базі
+  const carInDb = allCars.find(c => c.make === car.make && c.baseModel === car.baseModel);
+  const src = carInDb?.image || FALLBACK_CAR_IMG;
+  
+  thumbMemCache.set(key, src);
+  savePersistentCache();
+  return src;
+}
 
-      const genYear = (car.generation.match(/\((\d{4})\)/) || [])[1] || '';
-      const art = await findCarArticle(car.make, car.baseModel, genYear);
+async function getModelPool(car) {
+  const key = `${car.make}|${car.baseModel}|${car.generation}`.toLowerCase();
+  if (poolMemCache.has(key)) return poolMemCache.get(key);
 
-      const pool = { body: [], interior: [], engine: [], extract: art?.extract || '' };
-      if (art?.thumbnail?.source) pool.body.push({ url: art.thumbnail.source });
+  // Беремо фото з бази
+  const carInDb = allCars.find(c => 
+    c.make === car.make && 
+    c.baseModel === car.baseModel && 
+    c.generation === car.generation
+  );
+  
+  const pool = { 
+    body: carInDb?.image ? [{ url: carInDb.image }] : [],
+    interior: [],
+    engine: [],
+    extract: ''
+  };
 
-      const ext = await commonsPhotos(`"${car.make} ${car.baseModel}" exterior`, 'exterior', car.make, car.baseModel);
-      for (const im of ext) {
-        if (!pool.body.some((b) => b.url === im.url)) pool.body.push(im);
-        if (pool.body.length >= 6) break;
-      }
-      pool.interior = await commonsPhotos(`"${car.make} ${car.baseModel}" interior`, 'interior', car.make, car.baseModel, 10);
-      pool.engine = await commonsPhotos(`"${car.make} ${car.baseModel}" engine`, 'engine', car.make, car.baseModel, 10);
-
-      poolMemCache.set(key, pool);
-      return pool;
-    }
-
-    function pickRot(arr, offset, count) {
-      if (!arr || !arr.length) return [];
-      const out = [];
-      for (let i = 0; i < Math.min(count, arr.length); i++) out.push(arr[(offset + i) % arr.length]);
-      return out;
-    }
-
-    async function getModPhotos(car) {
-      const pool = await getModelPool(car);
-      const off = hashStr(car.model);
-      let engine = pickRot(pool.engine, off, 1);
-      if (!engine.length) {
-        const vol = car.displacement ? ` ${car.displacement}L` : '';
-        const fuel = car.fuel === 'diesel' ? ' diesel' : car.fuel === 'electricity' ? ' electric motor' : '';
-        const found = await commonsPhotos(`"${car.make} ${car.baseModel}"${vol}${fuel} engine`, 'engine', car.make, car.baseModel, 8);
-        engine = found.slice(0, 1);
-      }
-      return { body: pickRot(pool.body, off, 4), interior: pickRot(pool.interior, off, 1), engine, extract: pool.extract };
-    }
-
-    async function getQuickBodyThumb(car) {
-      const key = `${car.make}|${car.baseModel}`.toLowerCase();
-      if (thumbMemCache.has(key)) return thumbMemCache.get(key);
-      const art = await findCarArticle(car.make, car.baseModel);
-      const src = art?.thumbnail?.source && !['bad','document'].includes(classifyFile(art.pageimage || ''))
-        ? art.thumbnail.source : FALLBACK_CAR_IMG;
-      thumbMemCache.set(key, src);
-      savePersistentCache();
-      return src;
-    }
-
-    async function translateToUk(text) {
-      if (!text) return null;
-      try {
-        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=uk&dt=t&q=${encodeURIComponent(text.substring(0, 480))}`;
-        const res = await apiFetch(url);
-        if (!res) return null;
-        const data = await res.json();
-        return data[0].map((p) => p[0]).join('');
-      } catch { return null; }
-    }
+  poolMemCache.set(key, pool);
+  return pool;
+}
 
     /* ============ БАЗА ============ */
     function normalizeRecord(raw) {
